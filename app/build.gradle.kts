@@ -21,8 +21,9 @@ android {
         applicationId = "com.mtg.lifecounter"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.1"
+        buildConfigField("boolean", "TOUCH_DEBUG", "false")
     }
 
     compileOptions {
@@ -36,6 +37,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     composeOptions {
@@ -59,6 +61,12 @@ android {
             if (hasKeystore) {
                 signingConfig = signingConfigs.getByName("release")
             }
+        }
+        // Same as debug, but overlays marble and dice touch areas (BuildConfig.TOUCH_DEBUG).
+        create("touchDebug") {
+            initWith(getByName("debug"))
+            matchingFallbacks += listOf("debug")
+            buildConfigField("boolean", "TOUCH_DEBUG", "true")
         }
     }
 }

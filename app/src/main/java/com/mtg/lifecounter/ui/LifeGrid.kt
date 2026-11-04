@@ -82,6 +82,7 @@ fun LifeGrid(
     onLifeSelected: (Int) -> Unit,
     onLifeBaseChange: (Int) -> Unit,
     marbleSize: Dp,
+    marbleTouchSize: Dp = marbleSize,
     modifier: Modifier = Modifier,
     marbleKey: Any? = null,
     marbleModifier: Modifier = Modifier
@@ -228,34 +229,7 @@ fun LifeGrid(
                         IntOffset((center.x - half).roundToInt(), (center.y - half).roundToInt())
                     }
                     .size(marbleSize)
-                    .then(marbleModifier)
-                    .pointerInput(cellWPx, cellHPx, marbleCenter) {
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            down.consume()
-                            var center = crop(marbleCenter.value + Offset(0f, scrollPx))
-                            dragCenter = center
-
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed) {
-                                    change.consume()
-                                    break
-                                }
-                                center = crop(center + change.positionChange())
-                                dragCenter = center
-                                change.consume()
-                            }
-
-                            currentOnLifeSelected(lifeAt(center))
-                            val dropped = center - Offset(0f, scrollPx)
-                            scope.launch {
-                                marbleCenter.snapTo(dropped)
-                                dragCenter = null
-                            }
-                        }
-                    },
+                    .then(marbleModifier),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -271,6 +245,38 @@ fun LifeGrid(
                     fontSize = (marbleSize.value * 0.3f).sp,
                     color = CardNumbersBorderColor.copy(alpha = 0.55f),
                     textAlign = TextAlign.Center
+                )
+                Box(
+                    modifier = Modifier
+                        .size(marbleTouchSize)
+                        .touchAreaHighlight()
+                        .pointerInput(cellWPx, cellHPx, marbleCenter) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                down.consume()
+                                var center = crop(marbleCenter.value + Offset(0f, scrollPx))
+                                dragCenter = center
+
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!change.pressed) {
+                                        change.consume()
+                                        break
+                                    }
+                                    center = crop(center + change.positionChange())
+                                    dragCenter = center
+                                    change.consume()
+                                }
+
+                                currentOnLifeSelected(lifeAt(center))
+                                val dropped = center - Offset(0f, scrollPx)
+                                scope.launch {
+                                    marbleCenter.snapTo(dropped)
+                                    dragCenter = null
+                                }
+                            }
+                        }
                 )
             }
         }

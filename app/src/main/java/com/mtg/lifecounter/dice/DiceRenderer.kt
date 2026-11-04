@@ -5,10 +5,14 @@ import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.opengl.Matrix
 import android.util.Log
+import com.mtg.lifecounter.BuildConfig
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.nio.FloatBuffer
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
+import kotlin.math.cos
+import kotlin.math.sin
 
 private const val TAG = "DiceRenderer"
 
@@ -25,6 +29,26 @@ private val MATERIALS = arrayOf(
     // Oro
     Material(10080, 18144, floatArrayOf(0f, 0f, 0f), floatArrayOf(0.8f, 0.6f, 0.2f)),
 )
+
+private const val DEBUG_VERTEX_SHADER = """
+attribute vec3 aPosition;
+uniform mat4 uMvp;
+void main() {
+    gl_Position = uMvp * vec4(aPosition, 1.0);
+}
+"""
+
+private const val DEBUG_FRAGMENT_SHADER = """
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec4 uColor;
+void main() {
+    gl_FragColor = uColor;
+}
+"""
 
 private const val VERTEX_SHADER = """
 attribute vec3 aPosition;
@@ -106,6 +130,16 @@ internal class DiceRenderer(
     private var areaWidth = 0
     private var areaHeight = 0
 
+    private var debugProgram = 0
+    private var debugUMvp = 0
+    private var debugUColor = 0
+    private val debugMvp = FloatArray(16)
+    private val debugModelView = FloatArray(16)
+    private val debugCircle: FloatBuffer = ByteBuffer
+        .allocateDirect(DEBUG_CIRCLE_FLOATS * 4)
+        .order(ByteOrder.nativeOrder())
+        .asFloatBuffer()
+
     /** The dice lives in the game box; the GL surface may be the full screen. */
     fun setGameArea(left: Float, top: Float, width: Float, height: Float) {
         areaLeft = left.toInt()
@@ -133,6 +167,11 @@ internal class DiceRenderer(
         GLES20.glEnable(GLES20.GL_BLEND)
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
         GLES20.glClearColor(0f, 0f, 0f, 0f)
+        if (BuildConfig.TOUCH_DEBUG) {
+            debugProgram = buildProgram(DEBUG_VERTEX_SHADER, DEBUG_FRAGMENT_SHADER, bindNormals = false)
+            debugUMvp = GLES20.glGetUniformLocation(debugProgram, "uMvp")
+            debugUColor = GLES20.glGetUniformLocation(debugProgram, "uColor")
+        }
         idle = true
         view.requestRender()
     }
@@ -197,7 +236,53 @@ internal class DiceRenderer(
             GLES20.glDrawArrays(GLES20.GL_TRIANGLES, material.first, material.count)
         }
 
+        if (BuildConfig.TOUCH_DEBUG) drawDiceTouchArea(transform.x, transform.y)
+
         if (active) view.requestRender()
+    }
+
+    /** Filled circle matching [DiceEngine.isDiceTouched], in scene units. */
+    private fun drawDiceTouchArea(cx: Float, cy: Float) {
+        if (debugProgram == 0) return
+
+        GLES20.glDisable(GLES20.GL_DEPTH_TEST)
+        GLES20.glDisableVertexAttribArray(ATTRIB_NORMAL)
+        GLES20.glUseProgram(debugProgram)
+
+        Matrix.setIdentityM(debugModelView, 0)
+        Matrix.translateM(debugModelView, 0, 0f, 0f, -DiceEngine.SHIFT_Z)
+        Matrix.multiplyMM(debugMvp, 0, projection, 0, debugModelView, 0)
+        GLES20.glUniformMatrix4fv(debugUMvp, 1, false, debugMvp, 0)
+
+        fillDebugCircle(cx, cy, DiceEngine.DICE_RADIUS)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
+        GLES20.glEnableVertexAttribArray(ATTRIB_POSITION)
+        GLES20.glVertexAttribPointer(ATTRIB_POSITION, 3, GLES20.GL_FLOAT, false, 0, debugCircle)
+
+        GLES20.glUniform4f(debugUColor, 1f, 0.2f, 0.85f, 0.28f)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_FAN, 0, DEBUG_FAN_COUNT)
+
+        debugCircle.position(3)
+        GLES20.glVertexAttribPointer(ATTRIB_POSITION, 3, GLES20.GL_FLOAT, false, 0, debugCircle)
+        GLES20.glUniform4f(debugUColor, 1f, 0.2f, 0.85f, 0.9f)
+        GLES20.glDrawArrays(GLES20.GL_LINE_LOOP, 0, DEBUG_CIRCLE_SEGMENTS)
+        debugCircle.position(0)
+
+        GLES20.glEnable(GLES20.GL_DEPTH_TEST)
+    }
+
+    private fun fillDebugCircle(cx: Float, cy: Float, radius: Float) {
+        debugCircle.position(0)
+        debugCircle.put(cx)
+        debugCircle.put(cy)
+        debugCircle.put(0f)
+        for (i in 0..DEBUG_CIRCLE_SEGMENTS) {
+            val angle = (i.toFloat() / DEBUG_CIRCLE_SEGMENTS) * (Math.PI * 2.0).toFloat()
+            debugCircle.put(cx + cos(angle) * radius)
+            debugCircle.put(cy + sin(angle) * radius)
+            debugCircle.put(0f)
+        }
+        debugCircle.position(0)
     }
 
     private fun loadMesh(): ByteBuffer {
@@ -211,14 +296,16 @@ internal class DiceRenderer(
         return data
     }
 
-    private fun buildProgram(): Int {
-        val vertexShader = compileShader(GLES20.GL_VERTEX_SHADER, VERTEX_SHADER)
-        val fragmentShader = compileShader(GLES20.GL_FRAGMENT_SHADER, FRAGMENT_SHADER)
+    private fun buildProgram(): Int = buildProgram(VERTEX_SHADER, FRAGMENT_SHADER, bindNormals = true)
+
+    private fun buildProgram(vertexSource: String, fragmentSource: String, bindNormals: Boolean): Int {
+        val vertexShader = compileShader(GLES20.GL_VERTEX_SHADER, vertexSource)
+        val fragmentShader = compileShader(GLES20.GL_FRAGMENT_SHADER, fragmentSource)
         val handle = GLES20.glCreateProgram()
         GLES20.glAttachShader(handle, vertexShader)
         GLES20.glAttachShader(handle, fragmentShader)
         GLES20.glBindAttribLocation(handle, ATTRIB_POSITION, "aPosition")
-        GLES20.glBindAttribLocation(handle, ATTRIB_NORMAL, "aNormal")
+        if (bindNormals) GLES20.glBindAttribLocation(handle, ATTRIB_NORMAL, "aNormal")
         GLES20.glLinkProgram(handle)
 
         val status = IntArray(1)
@@ -243,5 +330,8 @@ internal class DiceRenderer(
     private companion object {
         const val ATTRIB_POSITION = 0
         const val ATTRIB_NORMAL = 1
+        const val DEBUG_CIRCLE_SEGMENTS = 32
+        const val DEBUG_FAN_COUNT = DEBUG_CIRCLE_SEGMENTS + 2
+        const val DEBUG_CIRCLE_FLOATS = DEBUG_FAN_COUNT * 3
     }
 }

@@ -444,7 +444,7 @@ class DiceEngine(private val pixelsPerPoint: Float) {
 
         private const val DICE_VELOCITY_STOP_THRESHOLD = 1.5f
         private const val DICE_EDGE_ANGLE_CORRECTION_WEIGHT = 1.7f
-        private const val DICE_RADIUS = 0.7f * SCALE_FACTOR
+        internal const val DICE_RADIUS = 0.7f * SCALE_FACTOR
         private const val DICE_TO_MARBLE_MANUAL_HIT_MULTIPLIER = 100f
 
         private const val MAX_MARBLES = 5

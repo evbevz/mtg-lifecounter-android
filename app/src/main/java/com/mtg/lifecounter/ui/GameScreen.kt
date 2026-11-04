@@ -63,6 +63,8 @@ private const val BOTTOM_BASELINE = 0.892f
 
 private const val GRID_COLUMNS = 4
 private const val MARBLE_DISPLAY_SCALE = 0.45f
+/** Hitbox size relative to the marble image. 1 keeps the full image tappable. */
+private const val MARBLE_TOUCH_SCALE = 0.5f
 private const val BUBBLE_DISPLAY_SCALE = 0.16f
 
 private const val DICE_SIZE_RATIO = 80f / 768f
@@ -194,12 +196,14 @@ fun GameScreen(
                 val marbleRes = if (shownIndex == 0) R.drawable.marble_blue else R.drawable.marble_red
                 val density = LocalDensity.current.density
                 val marbleSize = gameW * MARBLE_DISPLAY_SCALE
+                val marbleTouchSize = marbleSize * MARBLE_TOUCH_SCALE
 
                 LifeGrid(
                     lifeBase = shownPlayer.lifeBase,
                     currentLife = shownPlayer.life,
                     marbleRes = marbleRes,
                     marbleSize = marbleSize,
+                    marbleTouchSize = marbleTouchSize,
                     onLifeSelected = { viewModel.setLife(it) },
                     onLifeBaseChange = { viewModel.setLifeBase(it) },
                     modifier = Modifier
@@ -257,11 +261,7 @@ fun GameScreen(
                                 .offset(x = btnX, y = btnY)
                                 .size(marbleSize)
                                 .diceObstacle(obstacles, "player$i")
-                                .graphicsLayer { marbleAppearance(marblesAlpha.value) }
-                                .clickable {
-                                    dice?.returnToDefaultPlace()
-                                    viewModel.switchPlayer(i)
-                                },
+                                .graphicsLayer { marbleAppearance(marblesAlpha.value) },
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
@@ -279,6 +279,15 @@ fun GameScreen(
                                 fontSize = (marbleSize.value * 0.3f).sp,
                                 color = CardNumbersBorderColor.copy(alpha = 0.5f),
                                 textAlign = TextAlign.Center
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(marbleTouchSize)
+                                    .touchAreaHighlight()
+                                    .clickable {
+                                        dice?.returnToDefaultPlace()
+                                        viewModel.switchPlayer(i)
+                                    }
                             )
                         }
                     }
