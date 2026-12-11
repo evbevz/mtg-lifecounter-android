@@ -33,3 +33,21 @@ Children. The app does not collect data from anyone, including children.
 Changes. If this policy changes, the new version will be published on this page.
 
 Contact. Evgeny Bevz, evbevz @ yandex.ru
+
+# 隐私政策（ZH）
+
+“Life Counter & Dice”应用隐私政策 生效日期：2026-10-15
+
+我们收集哪些数据。本应用不收集、不在服务器上存储，也不向第三方传输任何个人数据。本应用无需注册，也不需要访问互联网、摄像头、麦克风、联系人、地理位置及其他设备数据。
+
+游戏数据。生命值、中毒值和骰子位置仅在应用运行期间使用，不会被保存。
+
+第三方服务。本应用不使用广告、分析工具以及会收集数据的第三方SDK。
+
+用户权利。由于我们不处理个人数据，因此我们没有可供请求、修改或删除的数据。如有任何隐私相关问题，请发送邮件至：evbevz @ yandex.ru。
+
+儿童。本应用不收集任何人的数据，包括儿童的数据。
+
+变更。如果政策发生变化，新版本将发布在此页面上。
+
+联系方式。Evgeny Bevz，evbevz @ yandex.ru
