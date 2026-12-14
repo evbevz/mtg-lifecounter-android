@@ -1,6 +1,12 @@
 # Политика конфиденциальности (RU)
 
-Политика конфиденциальности приложения «Life Counter & Dice» Дата вступления в силу: 2026-10-15
+Приложение: MTG Lifecounter & Dice
+
+Разработчик: Бевз Евгений Викторович
+
+Дата вступления в силу: 2026-10-15
+
+Настоящая политика конфиденциальности описывает, как разработчик приложения «MTG Lifecounter & Dice» Бевз Евгений Викторович обращается с персональной информацией пользователей.
 
 Какие данные мы собираем. Приложение не собирает, не хранит на сервере и не передаёт третьим лицам никаких персональных данных. Приложению не требуется регистрация, доступ к интернету, камере, микрофону, контактам, геолокации и другим данным устройства.
 
@@ -14,11 +20,17 @@
 
 Изменения. Если политика изменится, новая версия появится на этой странице.
 
-Контакты. Евгений Бевз, evbevz @ yandex.ru
+Контакты. Разработчик: Бевз Евгений Викторович, evbevz @ yandex.ru
 
 # Privacy Policy (EN)
 
-Privacy Policy for "Life Counter & Dice" Effective date: 2026-10-15
+App: MTG Lifecounter & Dice
+
+Developer: Бевз Евгений Викторович (Bevz Evgeny Viktorovich)
+
+Effective date: 2026-10-15
+
+This privacy policy describes how the developer of the "MTG Lifecounter & Dice" app, Бевз Евгений Викторович (Bevz Evgeny Viktorovich), handles users' personal information.
 
 Data we collect. The app does not collect, store on a server, or share any personal data. It requires no registration and no access to the internet, camera, microphone, contacts, location, or other device data.
 
@@ -32,11 +44,17 @@ Children. The app does not collect data from anyone, including children.
 
 Changes. If this policy changes, the new version will be published on this page.
 
-Contact. Evgeny Bevz, evbevz @ yandex.ru
+Contact. Developer: Бевз Евгений Викторович (Bevz Evgeny Viktorovich), evbevz @ yandex.ru
 
 # 隐私政策（ZH）
 
-“Life Counter & Dice”应用隐私政策 生效日期：2026-10-15
+应用名称：MTG Lifecounter & Dice
+
+开发者：Бевз Евгений Викторович（Bevz Evgeny Viktorovich）
+
+生效日期：2026-10-15
+
+本隐私政策说明“MTG Lifecounter & Dice”应用的开发者 Бевз Евгений Викторович（Bevz Evgeny Viktorovich）如何处理用户的个人信息。
 
 我们收集哪些数据。本应用不收集、不在服务器上存储，也不向第三方传输任何个人数据。本应用无需注册，也不需要访问互联网、摄像头、麦克风、联系人、地理位置及其他设备数据。
 
@@ -50,4 +68,4 @@ Contact. Evgeny Bevz, evbevz @ yandex.ru
 
 变更。如果政策发生变化，新版本将发布在此页面上。
 
-联系方式。Evgeny Bevz，evbevz @ yandex.ru
+联系方式。开发者：Бевз Евгений Викторович（Bevz Evgeny Viktorovich），evbevz @ yandex.ru
